@@ -104,6 +104,9 @@ export function usePageTitle() {
 
   useEffect(() => {
     const title = getPageTitle(pathname)
-    document.title = title === 'OpenAlgo' ? 'OpenAlgo' : `${title} | OpenAlgo`
+    document.title =
+      title === 'TradexConnects'
+        ? 'TradexConnects'
+        : `${title} | TradexConnects`
   }, [pathname])
 }

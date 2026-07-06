@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, LogOut, Menu, Moon, Sun, Zap } from 'lucide-react'
+import { BarChart3, LogOut, Menu, Moon, Sun, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { authApi } from '@/api/auth'
@@ -99,8 +99,8 @@ export function Navbar() {
                 className="flex items-center gap-2 px-2"
                 onClick={() => setMobileOpen(false)}
               >
-                <img src="/logo.png" alt="OpenAlgo" className="h-8 w-8" />
-                <span className="font-semibold">OpenAlgo</span>
+                {/* <img src="/logo.png" alt="OpenAlgo" className="h-8 w-8" /> */}
+                <span className="font-semibold">Tradexconnects</span>
               </Link>
 
               {/* Secondary nav items (not in bottom nav) */}
@@ -147,7 +147,7 @@ export function Navbar() {
                     {item.label}
                   </Link>
                 ))}
-                <a
+                {/* <a
                   href="https://docs.openalgo.in"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -156,7 +156,7 @@ export function Navbar() {
                 >
                   <BookOpen className="h-4 w-4" />
                   Docs
-                </a>
+                </a> */}
               </nav>
             </div>
           </SheetContent>
@@ -164,8 +164,8 @@ export function Navbar() {
 
         {/* Logo */}
         <Link to="/dashboard" className="flex items-center gap-2 mr-6">
-          <img src="/logo.png" alt="OpenAlgo" className="h-8 w-8" />
-          <span className="hidden font-semibold sm:inline-block">OpenAlgo</span>
+          {/* <img src="/logo.png" alt="OpenAlgo" className="h-8 w-8" /> */}
+          <span className="hidden font-semibold sm:inline-block">Tradexconnects</span>
         </Link>
 
         {/* Desktop Navigation */}
@@ -266,7 +266,7 @@ export function Navbar() {
                   {item.label}
                 </DropdownMenuItem>
               ))}
-              <DropdownMenuItem asChild>
+              {/* <DropdownMenuItem asChild>
                 <a
                   href="https://docs.openalgo.in"
                   target="_blank"
@@ -276,7 +276,7 @@ export function Navbar() {
                   <BookOpen className="h-4 w-4" />
                   Docs
                 </a>
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => setShowLogoutDialog(true)}

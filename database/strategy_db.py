@@ -159,19 +159,10 @@ def get_all_strategies():
 
 
 def get_user_strategies(user_id):
-    """Get all strategies for a user (cached for 10 minutes)"""
-    cache_key = f"user_{user_id}"
-
-    # Check cache first
-    if cache_key in _user_strategies_cache:
-        return _user_strategies_cache[cache_key]
-
+    """Get all strategies for a user (always fresh)"""
     try:
-        logger.info(f"Fetching strategies for user: {user_id}")
+        db_session.expire_all()
         strategies = Strategy.query.filter_by(user_id=user_id).all()
-        logger.info(f"Found {len(strategies)} strategies")
-        # Cache the result
-        _user_strategies_cache[cache_key] = strategies
         return strategies
     except Exception as e:
         logger.exception(f"Error getting user strategies for {user_id}: {str(e)}")
@@ -215,6 +206,16 @@ def toggle_strategy(strategy_id):
 
         strategy.is_active = not strategy.is_active
         db_session.commit()
+
+        # Invalidate user strategies cache
+        user_cache_key = f"user_{strategy.user_id}"
+        if user_cache_key in _user_strategies_cache:
+            del _user_strategies_cache[user_cache_key]
+
+        # Invalidate webhook cache
+        if strategy.webhook_id in _strategy_webhook_cache:
+            del _strategy_webhook_cache[strategy.webhook_id]
+
         return strategy
     except Exception as e:
         logger.exception(f"Error toggling strategy {strategy_id}: {str(e)}")

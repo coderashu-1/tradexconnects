@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, FileText, MessageCircle, Search, Zap } from 'lucide-react'
+import { FileText, MessageCircle, Search } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
@@ -31,13 +31,10 @@ function formatIndianNumber(value: string | number): string {
 
   let formatted: string
   if (absNum >= 10000000) {
-    // 1 Crore or more
     formatted = `${(absNum / 10000000).toFixed(2)}Cr`
   } else if (absNum >= 100000) {
-    // 1 Lakh or more
     formatted = `${(absNum / 100000).toFixed(2)}L`
   } else {
-    // Less than 1 Lakh - just decimal format
     formatted = absNum.toFixed(2)
   }
 
@@ -66,9 +63,8 @@ export default function Dashboard() {
   const [masterContract, setMasterContract] = useState<MasterContractStatus>({
     status: 'pending',
   })
-  const [isAuthenticated, setIsAuthenticated] = useState(true) // Assume authenticated initially
+  const [isAuthenticated, setIsAuthenticated] = useState(true)
 
-  // Fetch dashboard funds data
   const fetchFundsData = useCallback(async () => {
     try {
       setIsLoading(true)
@@ -101,21 +97,17 @@ export default function Dashboard() {
     fetchFundsData()
   }, [fetchFundsData])
 
-  // Refresh funds when an order is placed (via SocketIO event)
   useOrderEventRefresh(fetchFundsData, {
     events: ['order_event', 'analyzer_update', 'close_position_event'],
   })
 
-  // Listen for mode changes and refresh data
   useEffect(() => {
     const unsubscribe = onModeChange(() => {
-      // Refresh funds data when mode changes
       fetchFundsData()
     })
     return () => unsubscribe()
   }, [fetchFundsData])
 
-  // Check master contract status
   const checkMasterContractStatus = useCallback(async () => {
     try {
       const response = await fetch('/api/master-contract/status', {
@@ -137,11 +129,10 @@ export default function Dashboard() {
   useEffect(() => {
     checkMasterContractStatus()
 
-    // Poll every 5 seconds until successful
     const interval = setInterval(() => {
       setMasterContract((prev) => {
         if (prev.status === 'success') {
-          return prev // Don't check again if already successful
+          return prev
         }
         checkMasterContractStatus()
         return prev
@@ -151,7 +142,6 @@ export default function Dashboard() {
     return () => clearInterval(interval)
   }, [checkMasterContractStatus])
 
-  // Master Contract LED color
   const getMasterContractLedColor = () => {
     switch (masterContract.status) {
       case 'success':
@@ -196,7 +186,7 @@ export default function Dashboard() {
   const quickAccessCards = [
     {
       href: '/search',
-      label: 'OpenAlgo Symbols',
+      label: 'Algo Symbols',
       description: 'Universal symbology across brokers',
       icon: Search,
       gradient: 'from-primary/10 to-primary/5 hover:from-primary/20 hover:to-primary/10',
@@ -216,27 +206,6 @@ export default function Dashboard() {
       borderColor: 'border-violet-500/20 hover:border-violet-500/40',
     },
     {
-      href: 'https://docs.openalgo.in',
-      label: 'Documentation',
-      description: 'Tutorials, API docs & features',
-      icon: BookOpen,
-      gradient: 'from-cyan-500/10 to-cyan-500/5 hover:from-cyan-500/20 hover:to-cyan-500/10',
-      iconBg: 'bg-cyan-500/20',
-      iconColor: 'text-cyan-500',
-      borderColor: 'border-cyan-500/20 hover:border-cyan-500/40',
-      external: true,
-    },
-    {
-      href: '/pnl-tracker',
-      label: 'P&L Tracker',
-      description: 'Live intraday MTM tracker',
-      icon: BarChart3,
-      gradient: 'from-green-500/10 to-green-500/5 hover:from-green-500/20 hover:to-green-500/10',
-      iconBg: 'bg-green-500/20',
-      iconColor: 'text-green-500',
-      borderColor: 'border-green-500/20 hover:border-green-500/40',
-    },
-    {
       href: '/telegram',
       label: 'Telegram Alerts',
       description: 'Configure telegram notifications',
@@ -246,20 +215,8 @@ export default function Dashboard() {
       iconColor: 'text-blue-500',
       borderColor: 'border-blue-500/20 hover:border-blue-500/40',
     },
-    {
-      href: '/logs/latency',
-      label: 'Latency Monitor',
-      description: 'Monitor order & API latency',
-      icon: Zap,
-      gradient:
-        'from-orange-500/10 to-orange-500/5 hover:from-orange-500/20 hover:to-orange-500/10',
-      iconBg: 'bg-orange-500/20',
-      iconColor: 'text-orange-500',
-      borderColor: 'border-orange-500/20 hover:border-orange-500/40',
-    },
   ]
 
-  // If not authenticated, show login prompt
   if (!isAuthenticated) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-4">
@@ -282,7 +239,6 @@ export default function Dashboard() {
             Overview of your trading account and market positions
           </p>
         </div>
-        {/* Master Contract Status Indicator */}
         <div className="flex items-center gap-2 md:gap-3 bg-muted rounded-lg px-3 md:px-4 py-2 md:py-3 w-fit lg:ml-auto lg:self-start">
           <span className="text-xs md:text-sm font-medium whitespace-nowrap">Master Contract:</span>
           <div className="flex items-center gap-2">
@@ -301,7 +257,6 @@ export default function Dashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
-        {/* Available Balance */}
         <Card>
           <CardContent className="pt-6">
             <div className="space-y-1">
@@ -320,7 +275,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Collateral */}
         <Card>
           <CardContent className="pt-6">
             <div className="space-y-1">
@@ -339,7 +293,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Unrealized P&L */}
         <Card>
           <CardContent className="pt-6">
             <div className="space-y-1">
@@ -366,7 +319,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Realized P&L */}
         <Card>
           <CardContent className="pt-6">
             <div className="space-y-1">
@@ -393,7 +345,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Utilised Margin */}
         <Card>
           <CardContent className="pt-6">
             <div className="space-y-1">
@@ -429,14 +380,16 @@ export default function Dashboard() {
       <div>
         <h2 className="text-xl md:text-2xl font-semibold mb-4 md:mb-6">Quick Access</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
-          {quickAccessCards.map((card) => {
-            const cardClasses = cn(
-              'block rounded-lg border transition-all duration-300 hover:shadow-lg',
-              `bg-gradient-to-br ${card.gradient}`,
-              card.borderColor
-            )
-
-            const cardContent = (
+          {quickAccessCards.map((card) => (
+            <Link
+              key={card.href}
+              to={card.href}
+              className={cn(
+                'block rounded-lg border transition-all duration-300 hover:shadow-lg',
+                `bg-gradient-to-br ${card.gradient}`,
+                card.borderColor
+              )}
+            >
               <div className="p-4 md:p-5">
                 <div className="flex items-start gap-3 md:gap-4">
                   <div className={cn('p-2.5 md:p-3 rounded-lg flex-shrink-0', card.iconBg)}>
@@ -448,28 +401,8 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
-            )
-
-            if (card.external) {
-              return (
-                <a
-                  key={card.href}
-                  href={card.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cardClasses}
-                >
-                  {cardContent}
-                </a>
-              )
-            }
-
-            return (
-              <Link key={card.href} to={card.href} className={cardClasses}>
-                {cardContent}
-              </Link>
-            )
-          })}
+            </Link>
+          ))}
         </div>
       </div>
     </div>

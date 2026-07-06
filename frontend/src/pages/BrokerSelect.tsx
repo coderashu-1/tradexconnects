@@ -1,6 +1,6 @@
-import { BookOpen, ExternalLink, Info, Loader2 } from 'lucide-react'
+import { ExternalLink, Info, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -82,7 +82,6 @@ export default function BrokerSelect() {
   const [brokerConfig, setBrokerConfig] = useState<BrokerConfig | null>(null)
 
   useEffect(() => {
-    // Fetch broker configuration
     const fetchBrokerConfig = async () => {
       try {
         const response = await fetch('/auth/broker-config', {
@@ -92,7 +91,6 @@ export default function BrokerSelect() {
 
         if (data.status === 'success') {
           setBrokerConfig(data)
-          // Auto-select the configured broker
           setSelectedBroker(data.broker_name)
         } else {
           setError(data.message || 'Failed to load broker configuration')
@@ -125,7 +123,6 @@ export default function BrokerSelect() {
 
     const { broker_api_key, redirect_url } = brokerConfig
 
-    // Build login URL based on broker type (matching original broker.html logic)
     switch (selectedBroker) {
       case 'fivepaisa':
       case 'fivepaisaxts':
@@ -150,13 +147,10 @@ export default function BrokerSelect() {
       case 'tradejini':
       case 'wisdom':
       case 'zebu':
-        // Brokers using callback route (form-based or redirect-based)
         loginUrl = `/${selectedBroker}/callback`
         break
 
       case 'iiflcapital':
-        // Route via backend callback endpoint to centralize URL generation and
-        // avoid provider-specific redirect parameter parsing differences.
         loginUrl = '/iiflcapital/callback'
         break
 
@@ -204,7 +198,6 @@ export default function BrokerSelect() {
         return
     }
 
-    // Use setTimeout to ensure state updates complete before navigation
     setTimeout(() => {
       window.location.href = loginUrl
     }, 100)
@@ -226,7 +219,11 @@ export default function BrokerSelect() {
           <Card className="w-full max-w-md shadow-xl order-1 lg:order-2">
             <CardHeader className="text-center">
               <div className="flex justify-center mb-4">
-                <img src="/logo.png" alt="OpenAlgo" className="h-20 w-20" />
+                <img
+                  src="/logo.png"
+                  alt="TradexConnects"
+                  className="mt-4 w-auto h-20 scale-[1.5] object-contain mx-auto"
+                />
               </div>
               <CardTitle className="text-2xl">Connect Your Trading Account</CardTitle>
               <CardDescription>
@@ -299,24 +296,17 @@ export default function BrokerSelect() {
               Connect Your <span className="text-primary">Broker</span>
             </h1>
             <p className="text-lg lg:text-xl mb-8 text-muted-foreground">
-              Link your trading account to start executing trades through OpenAlgo's algorithmic
+              Link your trading account to start executing trades through TradexConnects algorithmic
               trading platform.
             </p>
 
             <Alert className="mb-6">
-              <BookOpen className="h-4 w-4" />
-              <AlertTitle>Need Help?</AlertTitle>
-              <AlertDescription>Check our documentation for broker setup guides.</AlertDescription>
+              <Info className="h-4 w-4" />
+              <AlertDescription>
+                Select your broker from the dropdown and click Connect to authenticate with your
+                trading account.
+              </AlertDescription>
             </Alert>
-
-            <div className="flex justify-center lg:justify-start gap-4">
-              <Button variant="outline" asChild>
-                <a href="https://docs.openalgo.in" target="_blank" rel="noopener noreferrer">
-                  <BookOpen className="mr-2 h-4 w-4" />
-                  Documentation
-                </a>
-              </Button>
-            </div>
           </div>
         </div>
       </div>

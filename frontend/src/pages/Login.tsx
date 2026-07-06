@@ -2,11 +2,9 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
-  Github,
   Info,
   Loader2,
   LogIn,
-  MessageCircle,
   ShieldCheck,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -31,11 +29,9 @@ export default function Login() {
   const [isCheckingSetup, setIsCheckingSetup] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Check if setup is required or already logged in on page load
   useEffect(() => {
     const checkSetup = async () => {
       try {
-        // First check if setup is needed
         const setupResponse = await fetch('/auth/check-setup', {
           credentials: 'include',
         })
@@ -45,17 +41,14 @@ export default function Login() {
           return
         }
 
-        // Check if already logged in
         const sessionResponse = await fetch('/auth/session-status', {
           credentials: 'include',
         })
 
-        // Only process if response is successful (not 401 etc.)
         if (sessionResponse.ok) {
           const sessionData = await sessionResponse.json()
 
           if (sessionData.status === 'success' && sessionData.logged_in && sessionData.broker) {
-            // Already fully logged in with broker, go to dashboard
             navigate('/dashboard', { replace: true })
             return
           } else if (
@@ -63,12 +56,10 @@ export default function Login() {
             sessionData.authenticated &&
             !sessionData.logged_in
           ) {
-            // Logged in but no broker, go to broker selection
             navigate('/broker', { replace: true })
             return
           }
         }
-        // If session check fails (401, etc.), just stay on login page
       } catch (err) {
       } finally {
         setIsCheckingSetup(false)
@@ -83,7 +74,6 @@ export default function Login() {
     setError(null)
 
     try {
-      // First, fetch CSRF token
       const csrfResponse = await fetch('/auth/csrf-token', {
         credentials: 'include',
       })
@@ -96,23 +86,19 @@ export default function Login() {
 
       const csrfData = await csrfResponse.json()
 
-      // Create form data with CSRF token (matches original Flask template approach)
       const formData = new FormData()
       formData.append('username', username)
       formData.append('password', password)
       formData.append('csrf_token', csrfData.csrf_token)
 
-      // Use native fetch like the original template
       const response = await fetch('/auth/login', {
         method: 'POST',
         body: formData,
         credentials: 'include',
       })
 
-      // Check content type before parsing
       const contentType = response.headers.get('content-type')
       if (!contentType || !contentType.includes('application/json')) {
-        // If redirected to setup page, inform user
         if (response.url.includes('/setup')) {
           setError('Please complete initial setup first.')
           navigate('/setup')
@@ -131,15 +117,11 @@ export default function Login() {
           navigate(data.redirect)
         }
       } else if (data.status === 'totp_required') {
-        // Server has accepted the password but won't issue a session
-        // until TOTP verifies. Switch to the second-factor step.
         setStep('totp')
         setError(null)
       } else {
-        // Set login state (broker from response if session was resumed, empty otherwise)
         setLogin(username, data.broker || '')
         showToast.success('Login successful', 'system')
-        // Use redirect from response if provided, otherwise go to broker
         navigate(data.redirect || '/broker')
       }
     } catch (err) {
@@ -176,7 +158,6 @@ export default function Login() {
       const data = await response.json()
 
       if (response.status === 401 && data.message?.toLowerCase().includes('expired')) {
-        // Pending login window timed out — bounce back to password step.
         setError(data.message)
         setStep('password')
         setTotpCode('')
@@ -205,7 +186,6 @@ export default function Login() {
     setError(null)
   }
 
-  // Show loading while checking setup
   if (isCheckingSetup) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -218,14 +198,18 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center py-8 px-4">
       <div className="container max-w-6xl">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-16">
-          {/* Login Form - First on mobile */}
+          {/* Login Form */}
           <Card className="w-full max-w-md order-1 lg:order-2 shadow-xl">
             <CardHeader className="text-center">
               <div className="flex justify-center mb-4">
-                <img src="/logo.png" alt="OpenAlgo" className="h-20 w-20" />
-              </div>
+                <img
+                  src="/logo.png"
+                  alt="TradexConnects"
+                  className="mt-4 w-auto h-20 scale-[1.5] object-contain mx-auto"
+                />  
+          </div>
               <CardTitle className="text-2xl">Welcome Back</CardTitle>
-              <CardDescription>Sign in to your OpenAlgo account</CardDescription>
+              <CardDescription>Sign in to your TradexConnects account</CardDescription>
             </CardHeader>
             <CardContent>
               {step === 'password' ? (
@@ -367,10 +351,10 @@ export default function Login() {
             </CardContent>
           </Card>
 
-          {/* Welcome Content - Second on mobile */}
+          {/* Welcome Content */}
           <div className="flex-1 max-w-xl text-center lg:text-left order-2 lg:order-1">
             <h1 className="text-4xl lg:text-5xl font-bold mb-6">
-              Welcome to <span className="text-primary">OpenAlgo</span>
+              Welcome to <span className="text-primary">TradexConnects</span>
             </h1>
             <p className="text-lg lg:text-xl mb-8 text-muted-foreground">
               Sign in to your account to access your trading dashboard and manage your algorithmic
@@ -384,31 +368,6 @@ export default function Login() {
                 Contact your administrator to set up your account.
               </AlertDescription>
             </Alert>
-
-            <div className="flex justify-center lg:justify-start gap-4">
-              <Button variant="outline" asChild>
-                <a
-                  href="https://github.com/marketcalls/openalgo"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2"
-                >
-                  <Github className="h-5 w-5" />
-                  GitHub
-                </a>
-              </Button>
-              <Button variant="outline" asChild>
-                <a
-                  href="https://openalgo.in/discord"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2"
-                >
-                  <MessageCircle className="h-5 w-5" />
-                  Discord
-                </a>
-              </Button>
-            </div>
           </div>
         </div>
       </div>

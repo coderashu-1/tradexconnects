@@ -1,10 +1,7 @@
 import {
-  Activity,
   ArrowRight,
   ClipboardList,
-  Clock,
   FileText,
-  FlaskConical,
   HeartPulse,
   Shield,
 } from 'lucide-react'
@@ -22,30 +19,7 @@ export default function LogsIndex() {
       color: 'bg-blue-500',
       countLabel: 'orders',
     },
-    {
-      title: 'Sandbox Logs',
-      description: 'Track and test your trading strategies before going live',
-      icon: FlaskConical,
-      href: '/logs/sandbox',
-      color: 'bg-purple-500',
-      countLabel: 'testing',
-    },
-    {
-      title: 'Latency Monitor',
-      description: 'Track order execution latency and performance metrics',
-      icon: Clock,
-      href: '/logs/latency',
-      color: 'bg-orange-500',
-      countLabel: 'monitoring',
-    },
-    {
-      title: 'Traffic Monitor',
-      description: 'Monitor HTTP requests, endpoints, and response times',
-      icon: Activity,
-      href: '/logs/traffic',
-      color: 'bg-cyan-500',
-      countLabel: 'monitoring',
-    },
+    
     {
       title: 'Security Logs',
       description: 'Monitor security events, banned IPs, and threat activity',

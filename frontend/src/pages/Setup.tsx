@@ -92,7 +92,6 @@ export default function Setup() {
     setError(null)
 
     try {
-      // First, fetch CSRF token
       const csrfResponse = await fetch('/auth/csrf-token', {
         credentials: 'include',
       })
@@ -111,13 +110,10 @@ export default function Setup() {
         credentials: 'include',
       })
 
-      // Consume response body
       await response.text()
 
-      // If setup was successful (response ok or redirected), go to login
       if (response.ok || response.redirected) {
         showToast.success('Account created successfully')
-        // Clear any existing session by calling logout
         try {
           await fetch('/auth/logout', {
             method: 'POST',
@@ -160,7 +156,7 @@ export default function Setup() {
                 Initial <span className="text-primary">Setup</span>
               </h1>
               <p className="text-lg lg:text-xl text-muted-foreground leading-relaxed">
-                Welcome to OpenAlgo! Create your administrator account to get started with
+                Welcome to TradexConnects! Create your administrator account to get started with
                 algorithmic trading. This account will have full access to manage the platform.
               </p>
             </div>
@@ -225,7 +221,6 @@ export default function Setup() {
                       disabled={isLoading}
                       autoComplete="new-password"
                     />
-                    {/* Password Strength Meter */}
                     <Progress value={passwordStrength} className="h-2" />
                     {strengthInfo.label && (
                       <p className={cn('text-xs font-medium', strengthInfo.color)}>
